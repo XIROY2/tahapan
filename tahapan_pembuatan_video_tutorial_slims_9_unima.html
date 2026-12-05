@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tahapan Pembuatan Video Tutorial SLiMS 9 — UPA Perpustakaan UNIMA</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --navy-900: #0f294a;
+      --navy-800: #163a66;
+      --blue-700: #1d4ed8;
+      --blue-50: #eff6ff;
+      --maroon-800: #991b1b;
+      --maroon-700: #b91c1c;
+      --maroon-50: #fef2f2;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-light: #e2e8f0;
+      --border-mid: #cbd5e1;
+      --shadow-sm: 0 1px 3px rgba(15, 41, 74, 0.06), 0 1px 2px rgba(15, 41, 74, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 41, 74, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       2. LAYOUT CONTAINER
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    @media (min-width: 768px) {
+      .container {
+        padding: 0 24px;
+      }
+    }
+
+    /* ==========================================================================
+       3. HERO HEADER
+       ========================================================================== */
+    .hero {
+      background: linear-gradient(135deg, var(--navy-900) 0%, #173a6b 65%, #233863 100%);
+      color: #ffffff;
+      padding: 36px 0 42px;
+      position: relative;
+      border-bottom: 4px solid var(--maroon-800);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #f8fafc;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .hero-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #f87171;
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.28;
+      margin-bottom: 12px;
+      letter-spacing: -0.015em;
+    }
+
+    @media (min-width: 768px) {
+      .hero-title {
+        font-size: 2.25rem;
+      }
+    }
+
+    .hero-subtitle {
+      font-size: 0.98rem;
+      color: #cbd5e1;
+      max-width: 780px;
+      margin-bottom: 28px;
+    }
+
+    /* 4 Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      backdrop-filter: blur(4px);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #93c5fd;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+
+    /* ==========================================================================
+       4. STICKY NAVIGATION
+       ========================================================================== */
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-link {
+      white-space: nowrap;
+      text-decoration: none;
+      color: var(--navy-900);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .nav-link:hover,
+    .nav-link:focus {
+      background-color: var(--blue-50);
+      color: var(--blue-700);
+    }
+
+    .btn-print {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--maroon-800);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-print:hover {
+      background-color: var(--maroon-700);
+    }
+
+    .btn-print:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       5. MAIN CONTENT & SECTION CARDS
+       ========================================================================== */
+    main {
+      padding: 28px 0 60px;
+    }
+
+    .doc-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 74px;
+    }
+
+    @media (min-width: 768px) {
+      .doc-section {
+        padding: 30px 32px;
+      }
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--bg-page);
+    }
+
+    .section-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background-color: var(--navy-900);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--navy-900);
+      line-height: 1.3;
+    }
+
+    @media (min-width: 768px) {
+      .section-title {
+        font-size: 1.35rem;
+      }
+    }
+
+    .section-intro {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin-bottom: 20px;
+    }
+
+    /* Spec Table (Section A) */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    .spec-table th,
+    .spec-table td {
+      padding: 13px 16px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .spec-table tr:last-child th,
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .spec-table th {
+      width: 28%;
+      min-width: 150px;
+      background-color: #f1f5f9;
+      color: var(--navy-900);
+      font-weight: 700;
+    }
+
+    .spec-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .spec-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Step Cards (Sections B, C, D) */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--blue-700);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .step-item.accent-maroon {
+      border-left-color: var(--maroon-800);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--navy-900);
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-content h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 4px;
+    }
+
+    .step-content p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       6. SECTION E: INTERACTIVE CONTROLS
+       ========================================================================== */
+    .controls-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .controls-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px 11px 38px;
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      font-size: 0.94rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--blue-700);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+      font-size: 0.95rem;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      align-self: flex-start;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .view-btn.active {
+      background: #ffffff;
+      color: var(--navy-900);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Filter Chips */
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border-mid);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--navy-900);
+      color: var(--navy-900);
+    }
+
+    .chip-btn.active {
+      background: var(--navy-900);
+      border-color: var(--navy-900);
+      color: #ffffff;
+    }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .results-meta strong {
+      color: var(--navy-900);
+    }
+
+    /* ==========================================================================
+       7. SCENE CARDS & SCENE TABLE
+       ========================================================================== */
+    .part-divider {
+      background: linear-gradient(90deg, var(--navy-900), var(--navy-800));
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 22px 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .part-divider:first-child {
+      margin-top: 0;
+    }
+
+    .part-time {
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .scenes-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .scenes-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .scene-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .scene-card:hover {
+      border-color: var(--border-mid);
+      box-shadow: var(--shadow-md);
+    }
+
+    .scene-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .scene-badge {
+      background-color: var(--navy-900);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .scene-time {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--maroon-800);
+      background-color: var(--maroon-50);
+      border: 1px solid #fecaca;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .scene-block-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--blue-700);
+      margin-bottom: 4px;
+    }
+
+    .scene-block-label.narasi-label {
+      color: var(--maroon-800);
+    }
+
+    .scene-prompt-text {
+      font-size: 0.88rem;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      line-height: 1.55;
+    }
+
+    .scene-narasi-text {
+      font-size: 0.93rem;
+      color: var(--text-main);
+      font-weight: 500;
+      background: #fffafa;
+      border: 1px solid #fee2e2;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      line-height: 1.55;
+    }
+
+    .scene-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .btn-copy {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: 1px solid var(--border-mid);
+      background: #ffffff;
+      color: var(--navy-900);
+      transition: all 0.18s;
+    }
+
+    .btn-copy:hover {
+      background: var(--blue-50);
+      border-color: var(--blue-700);
+      color: var(--blue-700);
+    }
+
+    .btn-copy.copy-narasi:hover {
+      background: var(--maroon-50);
+      border-color: var(--maroon-800);
+      color: var(--maroon-800);
+    }
+
+    /* Table Mode */
+    .scenes-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    .scenes-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 720px;
+    }
+
+    .scenes-table th {
+      background: var(--navy-900);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 12px 14px;
+      text-align: left;
+    }
+
+    .scenes-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+    }
+
+    .scenes-table tr.part-row td {
+      background: #e2e8f0;
+      color: var(--navy-900);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 10px 14px;
+    }
+
+    .scenes-table tr:hover:not(.part-row) td {
+      background: #f8fafc;
+    }
+
+    .table-copy-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      background: #f8fafc;
+      border: 1px dashed var(--border-mid);
+      border-radius: var(--radius-md);
+    }
+
+    /* ==========================================================================
+       8. FOOTER, FLOATING BUTTON & TOAST
+       ========================================================================== */
+    footer {
+      background: var(--navy-900);
+      color: #cbd5e1;
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 0.86rem;
+      border-top: 4px solid var(--maroon-800);
+    }
+
+    .back-to-top {
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 60;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--navy-900);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 41, 74, 0.28);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+    }
+
+    .back-to-top.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .back-to-top:hover {
+      background: var(--maroon-800);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       9. PRINT STYLES (@media print)
+       ========================================================================== */
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+        font-size: 11pt;
+      }
+
+      .sticky-nav,
+      .controls-box,
+      .scene-actions,
+      .table-copy-group,
+      .back-to-top,
+      .toast {
+        display: none !important;
+      }
+
+      .hero {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-bottom: 2px solid #000000;
+        padding: 10px 0 16px;
+      }
+
+      .hero-badge,
+      .stat-card {
+        border: 1px solid #94a3b8;
+        color: #000000 !important;
+        background: #ffffff !important;
+      }
+
+      .hero-subtitle,
+      .stat-label,
+      .stat-value {
+        color: #000000 !important;
+      }
+
+      .doc-section {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        padding: 14px;
+        page-break-inside: avoid;
+      }
+
+      #bagian-e {
+        page-break-inside: auto;
+      }
+
+      .scene-card {
+        page-break-inside: avoid;
+        border: 1px solid #cbd5e1;
+      }
+
+      footer {
+        background: #ffffff;
+        color: #000000;
+        border-top: 1px solid #000000;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HERO HEADER
+       ======================================================================== -->
+  <header class="hero" id="top">
+    <div class="container">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        UPA PERPUSTAKAAN UNIVERSITAS NEGERI MANADO
+      </div>
+      <h1 class="hero-title">
+        Tahapan Pembuatan Video Tutorial Berbasis AI: Petunjuk Penggunaan Layanan Sirkulasi SLiMS 9
+      </h1>
+      <p class="hero-subtitle">
+        Dokumentasi lengkap pra-produksi, produksi klip AI di Google Flow, penyuntingan di CapCut, serta panduan 36 adegan lengkap dengan prompt visual dan naskah narasi.
+      </p>
+
+      <!-- 4 Kartu Statistik Ringkas -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Target Durasi</div>
+          <div class="stat-value">5 Menit / 300 Detik</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Adegan</div>
+          <div class="stat-value">36 Scene (&plusmn;8 Detik)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Perangkat Utama</div>
+          <div class="stat-value">Google Flow &amp; CapCut</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Cakupan Materi</div>
+          <div class="stat-value">6 Layanan Sirkulasi</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       STICKY HORIZONTAL NAVIGATION
+       ======================================================================== -->
+  <nav class="sticky-nav" aria-label="Navigasi Bagian Dokumen">
+    <div class="container nav-inner">
+      <div class="nav-links">
+        <a class="nav-link" href="#bagian-a">A. Deskripsi Umum</a>
+        <a class="nav-link" href="#bagian-b">B. Tahap 1</a>
+        <a class="nav-link" href="#bagian-c">C. Tahap 2</a>
+        <a class="nav-link" href="#bagian-d">D. Tahap 3</a>
+        <a class="nav-link" href="#bagian-e">E. 36 Adegan &amp; Prompt</a>
+      </div>
+      <button type="button" class="btn-print" onclick="window.print()" title="Cetak atau Simpan sebagai PDF">
+        &#128424; Cetak / PDF
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================================================
+       MAIN CONTENT
+       ======================================================================== -->
+  <main class="container">
+
+    <!-- BAGIAN A: DESKRIPSI UMUM -->
+    <section class="doc-section" id="bagian-a">
+      <div class="section-header">
+        <span class="section-letter">A</span>
+        <h2 class="section-title">Deskripsi Umum Proyek Video</h2>
+      </div>
+      <p class="section-intro">
+        Video tutorial ini dirancang sebagai media informasi digital berbasis kecerdasan buatan (AI) untuk memandu mahasiswa dalam memanfaatkan layanan sirkulasi SLiMS 9 di UPA Perpustakaan Universitas Negeri Manado (UNIMA). Seluruh alur visual dan narasi disusun berdasarkan prosedur pelayanan nyata di ruang sirkulasi perpustakaan agar mudah dipahami oleh pemustaka.
+      </p>
+
+      <div class="table-responsive">
+        <table class="spec-table">
+          <tbody>
+            <tr>
+              <th>Judul Video</th>
+              <td>Tutorial Petunjuk Penggunaan Layanan Sirkulasi SLiMS 9 UPA Perpustakaan Universitas Negeri Manado</td>
+            </tr>
+            <tr>
+              <th>Target Durasi</th>
+              <td>5 Menit (300 Detik), terbagi ke dalam 36 adegan (scene) dengan durasi &plusmn;8 detik per klip</td>
+            </tr>
+            <tr>
+              <th>Cakupan Materi</th>
+              <td>
+                <ol class="spec-list">
+                  <li>Pembuatan Kartu Anggota Perpustakaan</li>
+                  <li>Pemindaian (Scan) Barcode Kartu Anggota</li>
+                  <li>Pencarian Koleksi Buku melalui Komputer Katalog (OPAC)</li>
+                  <li>Peminjaman Buku</li>
+                  <li>Pengembalian Buku</li>
+                  <li>Perpanjangan Masa Peminjaman Buku</li>
+                </ol>
+              </td>
+            </tr>
+            <tr>
+              <th>Karakter Utama</th>
+              <td>Perempuan muda dengan rambut hitam lurus sedikit melewati bahu, mengenakan rompi merah-putih beridentitas (lanyard) dan celana hitam</td>
+            </tr>
+            <tr>
+              <th>Latar Ruangan</th>
+              <td>Ruang Pelayanan Sirkulasi UPA Perpustakaan UNIMA (meja layanan biru-marun, lantai keramik putih, jendela berhordeng putih, dan rak koleksi buku)</td>
+            </tr>
+            <tr>
+              <th>Perangkat Utama</th>
+              <td>Google Flow (Veo &amp; Imagen) untuk generasi visual/klip video dan CapCut untuk penggabungan klip video dan pembuatan subtitle</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- BAGIAN B: TAHAP 1 -->
+    <section class="doc-section" id="bagian-b">
+      <div class="section-header">
+        <span class="section-letter">B</span>
+        <h2 class="section-title">Tahap 1: Persiapan Materi dan Aset Referensi (Pra-Produksi)</h2>
+      </div>
+      <p class="section-intro">
+        Tahap pra-produksi bertujuan menyiapkan seluruh bahan dasar agar visual yang dihasilkan oleh kecerdasan buatan tetap akurat dan sesuai dengan kondisi lapangan di perpustakaan.
+      </p>
+
+      <div class="steps-list">
+        <div class="step-item">
+          <span class="step-num">1</span>
+          <div class="step-content">
+            <h3>Penyusunan Alur Prosedur Layanan</h3>
+            <p>Menyusun langkah-langkah pelayanan secara berurutan mulai dari pendaftaran anggota baru, pemindaian barcode pengunjung, penelusuran katalog buku melalui komputer, transaksi peminjaman, pengembalian, hingga perpanjangan masa pinjam. Pada tahap ini juga dicantumkan ketentuan resmi perpustakaan, seperti batas maksimal peminjaman 2 eksemplar buku selama 14 hari kalender, denda keterlambatan Rp1.000 per hari, serta biaya penggantian kartu rusak atau hilang sebesar Rp10.000.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <span class="step-num">2</span>
+          <div class="step-content">
+            <h3>Pengumpulan Dokumentasi Nyata sebagai Aset Referensi</h3>
+            <p>Mengambil foto asli lingkungan dan kelengkapan administrasi UPA Perpustakaan UNIMA, meliputi area pintu masuk perpustakaan, meja layanan sirkulasi berwarna biru-marun, formulir pendaftaran kartu anggota (kosong dan terisi), contoh kartu anggota perpustakaan, serta foto layar monitor aplikasi SLiMS 9 pada menu pencatat pengunjung (visitor counter) dan sirkulasi.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <span class="step-num">3</span>
+          <div class="step-content">
+            <h3>Pembuatan Gambar Acuan Karakter (Character Anchor)</h3>
+            <p>Menghasilkan satu gambar acuan utama menggunakan pembuat gambar AI berdasarkan referensi wajah dan pakaian petugas/pemandu, yaitu perempuan muda berambut lurus hitam sedikit melewati bahu yang mengenakan rompi merah-putih beridentitas (lanyard) di dalam ruang sirkulasi perpustakaan. Gambar acuan ini dikunci agar tampilan wajah, pakaian, dan suasana ruangan tidak berubah di setiap adegan.</p>
+          </div>
+        </div>
+
+        <div class="step-item">
+          <span class="step-num">4</span>
+          <div class="step-content">
+            <h3>Penyusunan Naskah dan Pembagian Adegan (Storyboard)</h3>
+            <p>Membagi materi berdurasi 5 menit menjadi 36 adegan berdurasi sekitar 8 detik per adegan. Setiap adegan dirancang memuat satu aksi visual tunggal disertai naskah narasi sepanjang 16 hingga 20 kata agar tempo bicara terdengar alami.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN C: TAHAP 2 -->
+    <section class="doc-section" id="bagian-c">
+      <div class="section-header">
+        <span class="section-letter">C</span>
+        <h2 class="section-title">Tahap 2: Pembuatan Klip Video AI Menggunakan Google Flow (Produksi)</h2>
+      </div>
+      <p class="section-intro">
+        Google Flow (berbasis model Veo dan Imagen) digunakan untuk menghasilkan klip video realistis berdurasi pendek per adegan dengan memanfaatkan aset gambar yang telah disiapkan pada tahap sebelumnya.
+      </p>
+
+      <div class="steps-list">
+        <div class="step-item accent-maroon">
+          <span class="step-num">1</span>
+          <div class="step-content">
+            <h3>Inisialisasi Proyek di Google Flow</h3>
+            <p>Membuka aplikasi Google Flow, membuat proyek baru, dan mengatur rasio aspek layar lebar 16:9 (Landscape) agar sesuai dengan format video tutorial pada komputer maupun layar presentasi.</p>
+          </div>
+        </div>
+
+        <div class="step-item accent-maroon">
+          <span class="step-num">2</span>
+          <div class="step-content">
+            <h3>Pengunggahan Aset Referensi (Ingredients)</h3>
+            <p>Mengunggah gambar acuan karakter utama berrompi merah-putih beserta foto-foto ruang sirkulasi, formulir, kartu anggota, dan layar monitor SLiMS 9 ke dalam daftar aset referensi (Ingredients) di Google Flow.</p>
+          </div>
+        </div>
+
+        <div class="step-item accent-maroon">
+          <span class="step-num">3</span>
+          <div class="step-content">
+            <h3>Pembuatan Klip Menggunakan Mode Ingredients to Video / Frames to Video</h3>
+            <p>Memilih aset karakter dan latar ruangan yang sesuai pada setiap adegan, lalu memasukkan prompt deskripsi visual berbahasa Inggris. Setiap prompt difokuskan pada satu gerakan tunggal dan arahan pergerakan kamera yang jelas (seperti tracking shot, push-in, over-the-shoulder, atau close-up) guna mencegah distorsi bentuk wajah maupun objek.</p>
+          </div>
+        </div>
+
+        <div class="step-item accent-maroon">
+          <span class="step-num">4</span>
+          <div class="step-content">
+            <h3>Penyesuaian Durasi dan Pemeriksaan Kualitas Klip</h3>
+            <p>Mengatur panjang setiap klip di kisaran 8 detik menggunakan fitur pengaturan durasi/perpanjangan klip di Scene Builder. Setiap klip yang selesai diproses diperiksa terlebih dahulu; apabila terdapat gerakan tangan atau teks latar yang kurang rapi, dilakukan generasi ulang (regenerate) sebelum diunduh.</p>
+          </div>
+        </div>
+
+        <div class="step-item accent-maroon">
+          <span class="step-num">5</span>
+          <div class="step-content">
+            <h3>Pengarsipan Berkas Mentah</h3>
+            <p>Mengunduh seluruh 36 klip video yang telah lolos pemeriksaan dan menyimpannya secara berurutan ke dalam satu folder lokal bernama <code>raw_clips/</code> dengan penamaan file terstruktur (misalnya <code>scene_01.mp4</code> hingga <code>scene_36.mp4</code>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN D: TAHAP 3 -->
+    <section class="doc-section" id="bagian-d">
+      <div class="section-header">
+        <span class="section-letter">D</span>
+        <h2 class="section-title">Tahap 3: Penggabungan Klip dan Buat Subtitle</h2>
+      </div>
+      <div class="step-item">
+        <span class="step-num">&#10003;</span>
+        <div class="step-content">
+          <h3>Penyuntingan Akhir di CapCut</h3>
+          <p>CapCut dimanfaatkan untuk menggabungkan ke-36 klip video mentah, menambahkan teks panduan, dan menyusun subtitle agar seluruh tutorial tampil utuh dan mudah diikuti pemustaka.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN E: 36 ADEGAN & PROMPT INTERAKTIF -->
+    <section class="doc-section" id="bagian-e">
+      <div class="section-header">
+        <span class="section-letter">E</span>
+        <h2 class="section-title">Rincian Skenario, Prompt Visual Google Flow, dan Naskah Narasi (5 Menit)</h2>
+      </div>
+      <p class="section-intro">
+        Daftar berikut memuat panduan lengkap produksi untuk 36 adegan (masing-masing berdurasi &plusmn;8 detik) yang mencakup kode waktu, prompt visual bahasa Inggris untuk dimasukkan ke Google Flow, serta naskah narasi bahasa Indonesia untuk proses pengisian suara dan subtitle.
+      </p>
+
+      <!-- Panel Kontrol Interaktif -->
+      <div class="controls-box">
+        <div class="controls-top">
+          <div class="search-wrapper">
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="Cari nomor scene, kata kunci prompt, atau teks narasi..."
+              aria-label="Cari adegan"
+            />
+          </div>
+          <div class="view-switcher" role="group" aria-label="Pilih mode tampilan">
+            <button type="button" class="view-btn active" id="btnCardView" onclick="setViewMode('card')">Mode Kartu</button>
+            <button type="button" class="view-btn" id="btnTableView" onclick="setViewMode('table')">Mode Tabel</button>
+          </div>
+        </div>
+
+        <!-- Tombol Filter Bagian -->
+        <div class="filter-chips" id="filterChips" role="group" aria-label="Filter berdasarkan bagian">
+          <button type="button" class="chip-btn active" data-part="all">Semua (36)</button>
+          <button type="button" class="chip-btn" data-part="1">Bagian 1: Pembukaan (3)</button>
+          <button type="button" class="chip-btn" data-part="2">Bagian 2: Kartu Anggota (7)</button>
+          <button type="button" class="chip-btn" data-part="3">Bagian 3: Cari Buku (7)</button>
+          <button type="button" class="chip-btn" data-part="4">Bagian 4: Peminjaman (6)</button>
+          <button type="button" class="chip-btn" data-part="5">Bagian 5: Pengembalian (5)</button>
+          <button type="button" class="chip-btn" data-part="6">Bagian 6: Perpanjangan (5)</button>
+          <button type="button" class="chip-btn" data-part="7">Bagian 7: Penutup (3)</button>
+        </div>
+
+        <!-- Indikator Jumlah Adegan -->
+        <div class="results-meta">
+          <span id="resultCount">Menampilkan <strong>36</strong> dari 36 adegan</span>
+          <span>Klik tombol salin untuk menyalin teks</span>
+        </div>
+      </div>
+
+      <!-- Kontainer Render Dinamis -->
+      <div id="scenesContainer"></div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       FOOTER & FLOATING UI
+       ======================================================================== -->
+  <footer>
+    <div class="container">
+      UPA Perpustakaan Universitas Negeri Manado &bull; Dokumentasi Tahapan Pembuatan Video Tutorial SLiMS 9
+    </div>
+  </footer>
+
+  <button type="button" id="backToTop" class="back-to-top" aria-label="Kembali ke atas" title="Kembali ke Atas">
+    &uarr;
+  </button>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Berhasil disalin!</div>
+
+  <!-- ========================================================================
+       INLINE JAVASCRIPT
+       ======================================================================== -->
+  <script>
+    // Data lengkap 7 bagian dan 36 adegan (utuh tanpa disingkat)
+    const partsMeta = {
+      1: { title: "Bagian 1: Pembukaan dan Pengenalan Layanan", time: "00:00 – 00:25" },
+      2: { title: "Bagian 2: Pembuatan Kartu Anggota dan Pemindaian Barcode", time: "00:25 – 01:23" },
+      3: { title: "Bagian 3: Mencari Koleksi Buku dari Komputer", time: "01:23 – 02:21" },
+      4: { title: "Bagian 4: Cara Peminjaman Buku", time: "02:21 – 03:11" },
+      5: { title: "Bagian 5: Cara Pengembalian Buku", time: "03:11 – 03:53" },
+      6: { title: "Bagian 6: Cara Perpanjangan Buku", time: "03:53 – 04:35" },
+      7: { title: "Bagian 7: Pengingat Aturan dan Penutup", time: "04:35 – 05:00" }
+    };
+
+    const scenesData = [
+      // Bagian 1
+      {
+        scene: 1, part: 1, time: "00:00 - 00:08",
+        prompt: "Realistic 4k documentary video. A young Indonesian woman with straight black hair slightly past her shoulders, wearing a red-and-white vest with an ID lanyard and black trousers, stands at the glass library entrance beside a red pillar, smiling warmly and waving at the camera. Smooth slow push-in camera.",
+        narasi: "Halo Sobat Perpustakaan! Selamat datang di tutorial layanan sirkulasi SLiMS 9 UPA Perpustakaan Universitas Negeri Manado."
+      },
+      {
+        scene: 2, part: 1, time: "00:08 - 00:16",
+        prompt: "Realistic 4k documentary video. Medium tracking shot of the same young Indonesian woman in a red-and-white vest and lanyard walking smoothly inside the bright university library circulation hall with blue-maroon counters, white tiled floor, and sheer window curtains.",
+        narasi: "Melalui sistem SLiMS 9, seluruh proses layanan sirkulasi kini menjadi jauh lebih cepat, tertib, dan terdata secara digital."
+      },
+      {
+        scene: 3, part: 1, time: "00:16 - 00:25",
+        prompt: "Realistic 4k documentary video. Medium close-up shot of the young Indonesian woman in a red-and-white vest standing beside the blue-maroon service desk, gesturing politely with both hands while speaking to the camera. Static tripod shot.",
+        narasi: "Mari kita pelajari langkah pembuatan kartu anggota, pemindaian barcode, pencarian buku, peminjaman, pengembalian, hingga perpanjangan buku."
+      },
+
+      // Bagian 2
+      {
+        scene: 4, part: 2, time: "00:25 - 00:33",
+        prompt: "Realistic 4k documentary video. Medium shot of the young Indonesian woman in a red-and-white vest behind the blue-maroon circulation counter, picking up a white paper registration form and a pen, showing it politely toward the camera with a warm smile.",
+        narasi: "Pertama, cara pembuatan kartu anggota. Datanglah ke bagian pelayanan sirkulasi untuk mengambil formulir pendaftaran anggota perpustakaan."
+      },
+      {
+        scene: 5, part: 2, time: "00:33 - 00:41",
+        prompt: "Realistic 4k documentary video. Over-the-shoulder close-up shot of a student's hand holding a pen, neatly filling out rows on the white library membership registration form on top of the maroon desk. Smooth slight pan right.",
+        narasi: "Isi formulir dengan melengkapi data diri sesuai ketentuan, mulai dari NIM, nama lengkap, jurusan, alamat, hingga kontak aktif."
+      },
+      {
+        scene: 6, part: 2, time: "00:41 - 00:49",
+        prompt: "Realistic 4k documentary video. Close-up top-down shot of a completed paper registration form on the library desk with a small 2x3 portrait photo placed on the top-left photo box. Gentle zoom in.",
+        narasi: "Pastikan seluruh kolom biodata sudah terisi benar dan jangan lupa melampirkan pas foto ukuran dua kali tiga sentimeter."
+      },
+      {
+        scene: 7, part: 2, time: "00:49 - 00:57",
+        prompt: "Realistic 4k documentary video. Medium shot across the blue-maroon counter as a student hands the filled registration form to the young Indonesian woman in a red-and-white vest, who receives it with a polite nod and inspects the paper.",
+        narasi: "Kedua, serahkan formulir pendaftaran yang telah diisi kepada petugas perpustakaan di meja sirkulasi untuk diperiksa kelengkapannya."
+      },
+      {
+        scene: 8, part: 2, time: "00:57 - 01:05",
+        prompt: "Realistic 4k documentary video. Medium shot from behind the counter showing the young Indonesian woman in a red-and-white vest typing registration data on a desktop keyboard while looking at the SLiMS interface on the monitor.",
+        narasi: "Ketiga, petugas akan menerima dan mengolah data pendaftaran Anda ke dalam sistem SLiMS untuk mencetak kartu anggota."
+      },
+      {
+        scene: 9, part: 2, time: "01:05 - 01:14",
+        prompt: "Realistic 4k documentary video. Close-up shot of the young Indonesian woman in a red-and-white vest handing a cyan-and-white library membership card across the blue-maroon desk, smiling warmly.",
+        narasi: "Keempat, setelah kartu selesai dicetak, petugas akan menyerahkan kartu anggota resmi kepada mahasiswa yang bersangkutan."
+      },
+      {
+        scene: 10, part: 2, time: "01:14 - 01:23",
+        prompt: "Realistic 4k documentary video. Close-up shot of a hand holding the cyan-and-white library card under a desktop barcode scanner next to a monitor displaying the SLiMS visitor welcome confirmation screen. Red scanner light flashes briefly.",
+        narasi: "Kelima, setiap kali memasuki perpustakaan, wajib pindai barcode kartu anggota di alat pemindai hingga data kunjungan tercatat."
+      },
+
+      // Bagian 3
+      {
+        scene: 11, part: 3, time: "01:23 - 01:31",
+        prompt: "Realistic 4k documentary video. Medium shot of the young Indonesian woman in a red-and-white vest standing near a library catalog computer terminal, holding a small notebook and looking thoughtfully as she prepares to search.",
+        narasi: "Selanjutnya, cara mencari koleksi buku melalui komputer. Pertama, tentukan terlebih dahulu judul atau topik buku yang dibutuhkan."
+      },
+      {
+        scene: 12, part: 3, time: "01:31 - 01:39",
+        prompt: "Realistic 4k documentary video. Over-the-shoulder shot of hands typing a book title into the SLiMS OPAC catalog search bar on a computer monitor and pressing Enter. Subtle push-in toward the screen.",
+        narasi: "Kedua, lakukan pencarian dengan mengetikkan judul buku pada kolom katalog pencarian komputer yang tersedia di perpustakaan."
+      },
+      {
+        scene: 13, part: 3, time: "01:39 - 01:48",
+        prompt: "Realistic 4k documentary video. Medium close-up of the young Indonesian woman in a red-and-white vest leaning toward the computer monitor, pointing carefully at the book call number and shelf details on screen.",
+        narasi: "Ketiga, periksa informasi buku yang tampil, perhatikan judul, nama pengarang, nomor klasifikasi, serta lokasi rak penyimpanan."
+      },
+      {
+        scene: 14, part: 3, time: "01:48 - 01:56",
+        prompt: "Realistic 4k documentary video. Tracking shot of the young Indonesian woman in a red-and-white vest walking down a bright aisle between tall wooden library bookshelves, looking up at the shelf classification labels.",
+        narasi: "Keempat, setelah mencatat nomor klasifikasinya, berjalanlah menuju rak koleksi yang sesuai dengan lokasi pada informasi buku."
+      },
+      {
+        scene: 15, part: 3, time: "01:56 - 02:04",
+        prompt: "Realistic 4k documentary video. Medium close-up shot of the young Indonesian woman's hand gliding along book spines on a wooden shelf, finding the matching classification label, and pulling out a textbook.",
+        narasi: "Kelima, telusuri deretan koleksi pada rak yang tepat, lalu ambil buku yang Anda butuhkan dengan rapi."
+      },
+      {
+        scene: 16, part: 3, time: "02:04 - 02:12",
+        prompt: "Realistic 4k documentary video. Medium shot of the young Indonesian woman in a red-and-white vest opening the cover of the textbook to verify the title page, nodding with satisfaction.",
+        narasi: "Keenam, periksa kembali kesesuaian judul dan pengarang pada buku yang ditemukan agar sesuai dengan kebutuhan Anda."
+      },
+      {
+        scene: 17, part: 3, time: "02:12 - 02:21",
+        prompt: "Realistic 4k documentary video. Medium shot of the young Indonesian woman in a red-and-white vest holding the book in her arms, smiling at the camera and gesturing toward the reading area and circulation desk.",
+        narasi: "Ketujuh, buku tersebut kini dapat langsung Anda baca di tempat atau dibawa ke bagian sirkulasi untuk dipinjam."
+      },
+
+      // Bagian 4
+      {
+        scene: 18, part: 4, time: "02:21 - 02:29",
+        prompt: "Realistic 4k documentary video. Medium tracking shot of a student walking from the wooden bookshelf aisle toward the blue-maroon circulation counter carrying two selected textbooks.",
+        narasi: "Berikutnya, cara peminjaman buku. Setelah mencari dan memilih buku di rak koleksi, bawa buku menuju bagian sirkulasi."
+      },
+      {
+        scene: 19, part: 4, time: "02:29 - 02:38",
+        prompt: "Realistic 4k documentary video. Medium shot at the blue-maroon circulation desk as a student places two textbooks on the counter and hands a cyan library card to the woman in a red-and-white vest.",
+        narasi: "Serahkan buku yang akan dipinjam beserta kartu anggota kepada petugas, karena layanan peminjaman wajib menunjukkan kartu anggota."
+      },
+      {
+        scene: 20, part: 4, time: "02:38 - 02:46",
+        prompt: "Realistic 4k documentary video. Close-up shot of the woman in a red-and-white vest using a handheld scanner to scan the barcode on the cyan library membership card while looking at the SLiMS screen.",
+        narasi: "Petugas akan memeriksa identitas anggota Anda dan mulai memproses transaksi dengan memindai barcode pada kartu anggota."
+      },
+      {
+        scene: 21, part: 4, time: "02:46 - 02:54",
+        prompt: "Realistic 4k documentary video. Close-up shot of the woman in a red-and-white vest opening the back cover of a textbook and scanning the book's barcode with a red laser scanner.",
+        narasi: "Selanjutnya, petugas memindai barcode pada setiap eksemplar buku agar tercatat otomatis pada akun peminjaman di sistem SLiMS."
+      },
+      {
+        scene: 22, part: 4, time: "02:54 - 03:02",
+        prompt: "Realistic 4k documentary video. Medium shot of the woman in a red-and-white vest behind the counter handing the two processed books and the library card back to the student with a friendly smile.",
+        narasi: "Setelah proses peminjaman selesai tercatat di sistem, petugas akan menyerahkan kembali buku dan kartu kepada mahasiswa."
+      },
+      {
+        scene: 23, part: 4, time: "03:02 - 03:11",
+        prompt: "Realistic 4k documentary video. Medium close-up shot of the young Indonesian woman in a red-and-white vest standing in front of the counter holding two books, gesturing two fingers politely as she explains to the camera.",
+        narasi: "Buku siap dibawa pulang! Ingat, peminjaman maksimal dua eksemplar buku dengan jangka waktu empat belas hari kalender."
+      },
+
+      // Bagian 5
+      {
+        scene: 24, part: 5, time: "03:11 - 03:19",
+        prompt: "Realistic 4k documentary video. Medium shot of a student approaching the blue-maroon circulation desk, taking borrowed textbooks out of a tote bag to return them.",
+        narasi: "Sekarang, cara pengembalian buku. Pertama, siapkan seluruh buku yang telah selesai Anda pinjam sebelum jatuh tempo."
+      },
+      {
+        scene: 25, part: 5, time: "03:19 - 03:28",
+        prompt: "Realistic 4k documentary video. Medium shot across the blue-maroon counter as the student hands the borrowed books to the young Indonesian woman in a red-and-white vest, who accepts them warmly.",
+        narasi: "Kedua, datanglah ke bagian pelayanan sirkulasi dan serahkan buku yang akan dikembalikan tersebut kepada petugas perpustakaan."
+      },
+      {
+        scene: 26, part: 5, time: "03:28 - 03:36",
+        prompt: "Realistic 4k documentary video. Close-up shot of the woman in a red-and-white vest scanning the item ID barcode inside the book cover using a barcode scanner connected to the SLiMS computer.",
+        narasi: "Ketiga, petugas menerima buku dan melakukan pemindaian ID eksemplar atau barcode buku untuk memproses pengembalian di sistem."
+      },
+      {
+        scene: 27, part: 5, time: "03:36 - 03:44",
+        prompt: "Realistic 4k documentary video. Medium close-up over-the-shoulder shot of the woman in a red-and-white vest checking the return status and due date on the SLiMS monitor screen.",
+        narasi: "Keempat, petugas memeriksa status transaksi di sistem serta memastikan tidak ada keterlambatan, yang dikenakan denda seribu rupiah per hari."
+      },
+      {
+        scene: 28, part: 5, time: "03:44 - 03:53",
+        prompt: "Realistic 4k documentary video. Medium shot of the woman in a red-and-white vest placing the returned books neatly on a desk tray and nodding politely to the student as the transaction finishes.",
+        narasi: "Kelima, proses selesai! Buku dinyatakan telah dikembalikan dan riwayat peminjaman mahasiswa langsung diperbarui di dalam sistem."
+      },
+
+      // Bagian 6
+      {
+        scene: 29, part: 6, time: "03:53 - 04:01",
+        prompt: "Realistic 4k documentary video. Medium shot of a student walking up to the blue-maroon circulation desk holding a textbook that is currently borrowed, speaking politely to the staff.",
+        narasi: "Masih membutuhkan buku lebih lama? Gunakan layanan perpanjangan dengan membawa buku yang sedang dipinjam ke bagian sirkulasi."
+      },
+      {
+        scene: 30, part: 6, time: "04:01 - 04:10",
+        prompt: "Realistic 4k documentary video. Medium shot of the student handing the borrowed textbook over the counter to the young Indonesian woman in a red-and-white vest, who nods attentively.",
+        narasi: "Kedua, serahkan buku tersebut kepada petugas perpustakaan untuk dilakukan pengecekan dan proses perpanjangan masa pinjam."
+      },
+      {
+        scene: 31, part: 6, time: "04:10 - 04:18",
+        prompt: "Realistic 4k documentary video. Medium close-up shot of the woman in a red-and-white vest looking at the computer screen, reviewing the student's active borrowing record in SLiMS.",
+        narasi: "Ketiga, petugas akan memeriksa data buku serta status peminjaman aktif mahasiswa melalui sistem perpustakaan."
+      },
+      {
+        scene: 32, part: 6, time: "04:18 - 04:26",
+        prompt: "Realistic 4k documentary video. Close-up shot of the woman in a red-and-white vest scanning the book's item ID barcode and clicking the extend option on the SLiMS interface on screen.",
+        narasi: "Keempat dan kelima, petugas memindai barcode ID eksemplar buku lalu memperbarui masa peminjaman sesuai ketentuan yang berlaku."
+      },
+      {
+        scene: 33, part: 6, time: "04:26 - 04:35",
+        prompt: "Realistic 4k documentary video. Medium shot of the woman in a red-and-white vest handing the renewed book back across the counter to the student with a warm smile.",
+        narasi: "Keenam, setelah perpanjangan berhasil diproses pada sistem, petugas menyerahkan kembali buku tersebut kepada mahasiswa."
+      },
+
+      // Bagian 7
+      {
+        scene: 34, part: 7, time: "04:35 - 04:43",
+        prompt: "Realistic 4k documentary video. Medium shot of the young Indonesian woman in a red-and-white vest standing in the sunlit library hall holding a textbook and a cyan library card, speaking clearly to the camera.",
+        narasi: "Sebagai pengingat, jaga buku agar tidak rusak atau hilang karena wajib diganti dengan buku yang sama."
+      },
+      {
+        scene: 35, part: 7, time: "04:43 - 04:51",
+        prompt: "Realistic 4k documentary video. Medium close-up of the young Indonesian woman in a red-and-white vest holding up the cyan library membership card gently, smiling and explaining to the viewer.",
+        narasi: "Gunakan kartu anggota hanya untuk diri sendiri; jika hilang atau rusak, penggantian kartu dikenakan biaya sepuluh ribu rupiah."
+      },
+      {
+        scene: 36, part: 7, time: "04:51 - 05:00",
+        prompt: "Realistic 4k documentary video. Medium wide shot of the young Indonesian woman in a red-and-white vest in the bright university library circulation room, waving warmly at the camera with a bright smile as the camera slowly pulls back.",
+        narasi: "Sangat mudah, bukan? Mari manfaatkan fasilitas perpustakaan dengan tertib. Sampai jumpa di Perpustakaan Universitas Negeri Manado!"
+      }
+    ];
+
+    // State aplikasi
+    let currentPart = "all";
+    let currentSearch = "";
+    let currentView = "card"; // 'card' atau 'table'
+    let toastTimer = null;
+
+    // Referensi elemen DOM
+    const scenesContainer = document.getElementById("scenesContainer");
+    const resultCount = document.getElementById("resultCount");
+    const searchInput = document.getElementById("searchInput");
+    const filterChips = document.getElementById("filterChips");
+    const btnCardView = document.getElementById("btnCardView");
+    const btnTableView = document.getElementById("btnTableView");
+    const backToTopBtn = document.getElementById("backToTop");
+    const toastEl = document.getElementById("toast");
+
+    // Fungsi aman untuk menghindari HTML injection
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Tampilkan notifikasi toast singkat
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 2200);
+    }
+
+    // Salin teks ke clipboard (kompatibel di iframe, HTTPS, maupun HTTP lokal Laragon)
+    function copySceneText(sceneNumber, type) {
+      const item = scenesData.find((s) => s.scene === sceneNumber);
+      if (!item) return;
+
+      const textToCopy = type === "prompt" ? item.prompt : item.narasi;
+      const label = type === "prompt" ? `Prompt Scene ${sceneNumber}` : `Narasi Scene ${sceneNumber}`;
+
+      try {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = textToCopy;
+        tempArea.setAttribute("readonly", "");
+        tempArea.style.position = "fixed";
+        tempArea.style.opacity = "0";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        const copied = document.execCommand("copy");
+        document.body.removeChild(tempArea);
+
+        if (copied) {
+          showToast(`${label} berhasil disalin!`);
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textToCopy).then(() => {
+            showToast(`${label} berhasil disalin!`);
+          });
+        }
+      } catch (err) {
+        showToast("Gagal menyalin teks.");
+      }
+    }
+
+    // Ganti mode tampilan (Kartu vs Tabel)
+    function setViewMode(mode) {
+      currentView = mode;
+      btnCardView.classList.toggle("active", mode === "card");
+      btnTableView.classList.toggle("active", mode === "table");
+      renderScenes();
+    }
+
+    // Filter dan render daftar adegan
+    function renderScenes() {
+      const q = currentSearch.trim().toLowerCase();
+
+      const filtered = scenesData.filter((item) => {
+        const matchesPart = currentPart === "all" || String(item.part) === currentPart;
+        if (!matchesPart) return false;
+        if (!q) return true;
+
+        const sceneLabel = `scene ${item.scene}`;
+        return (
+          sceneLabel.includes(q) ||
+          String(item.scene) === q ||
+          item.time.toLowerCase().includes(q) ||
+          item.prompt.toLowerCase().includes(q) ||
+          item.narasi.toLowerCase().includes(q)
+        );
+      });
+
+      resultCount.innerHTML = `Menampilkan <strong>${filtered.length}</strong> dari ${scenesData.length} adegan`;
+
+      if (filtered.length === 0) {
+        scenesContainer.innerHTML = `
+          <div class="empty-state">
+            <strong>Tidak ada adegan yang cocok.</strong><br />
+            Coba gunakan kata kunci lain atau pilih filter "Semua (36)".
+          </div>
+        `;
+        return;
+      }
+
+      // Kelompokkan hasil berdasarkan nomor bagian
+      const grouped = {};
+      filtered.forEach((item) => {
+        if (!grouped[item.part]) grouped[item.part] = [];
+        grouped[item.part].push(item);
+      });
+
+      if (currentView === "card") {
+        let html = "";
+        Object.keys(grouped).forEach((partNum) => {
+          const meta = partsMeta[partNum];
+          html += `
+            <div class="part-divider">
+              <span>${escapeHtml(meta.title)}</span>
+              <span class="part-time">${escapeHtml(meta.time)}</span>
+            </div>
+            <div class="scenes-grid">
+          `;
+
+          grouped[partNum].forEach((item) => {
+            html += `
+              <article class="scene-card">
+                <div>
+                  <div class="scene-card-head">
+                    <span class="scene-badge">Scene ${item.scene}</span>
+                    <span class="scene-time">${escapeHtml(item.time)}</span>
+                  </div>
+                  <div style="margin-top: 12px;">
+                    <div class="scene-block-label">Prompt Visual Google Flow</div>
+                    <div class="scene-prompt-text">${escapeHtml(item.prompt)}</div>
+                  </div>
+                  <div style="margin-top: 12px;">
+                    <div class="scene-block-label narasi-label">Naskah Narasi (Voiceover)</div>
+                    <div class="scene-narasi-text">${escapeHtml(item.narasi)}</div>
+                  </div>
+                </div>
+                <div class="scene-actions">
+                  <button type="button" class="btn-copy" onclick="copySceneText(${item.scene}, 'prompt')">
+                    &#128203; Salin Prompt
+                  </button>
+                  <button type="button" class="btn-copy copy-narasi" onclick="copySceneText(${item.scene}, 'narasi')">
+                    &#127908; Salin Narasi
+                  </button>
+                </div>
+              </article>
+            `;
+          });
+
+          html += `</div>`;
+        });
+
+        scenesContainer.innerHTML = html;
+      } else {
+        // Mode Tabel
+        let rowsHtml = "";
+        Object.keys(grouped).forEach((partNum) => {
+          const meta = partsMeta[partNum];
+          rowsHtml += `
+            <tr class="part-row">
+              <td colspan="3">${escapeHtml(meta.title)} (${escapeHtml(meta.time)})</td>
+            </tr>
+          `;
+
+          grouped[partNum].forEach((item) => {
+            rowsHtml += `
+              <tr>
+                <td style="width: 15%; white-space: nowrap;">
+                  <div class="scene-badge" style="display:inline-block; margin-bottom:6px;">Scene ${item.scene}</div>
+                  <div style="font-size:0.8rem; color: var(--maroon-800); font-weight:700;">${escapeHtml(item.time)}</div>
+                  <div class="table-copy-group">
+                    <button type="button" class="btn-copy" onclick="copySceneText(${item.scene}, 'prompt')">Salin Prompt</button>
+                    <button type="button" class="btn-copy copy-narasi" onclick="copySceneText(${item.scene}, 'narasi')">Salin Narasi</button>
+                  </div>
+                </td>
+                <td style="width: 47%;">${escapeHtml(item.prompt)}</td>
+                <td style="width: 38%;">${escapeHtml(item.narasi)}</td>
+              </tr>
+            `;
+          });
+        });
+
+        scenesContainer.innerHTML = `
+          <div class="scenes-table-wrap">
+            <table class="scenes-table">
+              <thead>
+                <tr>
+                  <th>Scene &amp; Waktu</th>
+                  <th>Prompt Visual Google Flow</th>
+                  <th>Naskah Narasi (Voiceover)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    // Event listener pencarian real-time
+    searchInput.addEventListener("input", (e) => {
+      currentSearch = e.target.value;
+      renderScenes();
+    });
+
+    // Event listener tombol filter bagian
+    filterChips.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn) return;
+      document.querySelectorAll(".chip-btn").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      currentPart = btn.dataset.part;
+      renderScenes();
+    });
+
+    // Event listener tombol Kembali ke Atas
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 360) {
+        backToTopBtn.classList.add("visible");
+      } else {
+        backToTopBtn.classList.remove("visible");
+      }
+    });
+
+    backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Render awal saat halaman dimuat
+    renderScenes();
+  </script>
+</body>
+</html>
